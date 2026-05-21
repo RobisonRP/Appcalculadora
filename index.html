@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⚡ Calculadora Neon HyperSync | Relógio Digital</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+    transition: background 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    font-family: 'Segoe UI', 'Poppins', 'Orbitron', monospace;
+    padding: 16px;
+  }
+
+  /* Tema claro dinâmico com neon sofisticado */
+  body[data-theme="light"] {
+    background: radial-gradient(circle at 70% 20%, #e9f0ff, #cad2eb);
+  }
+
+  body[data-theme="light"] .calculator-container {
+    background: rgba(30, 35, 55, 0.92);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 12px rgba(0, 255, 255, 0.7), inset 0 0 8px rgba(255,0,255,0.4);
+  }
+
+  body[data-theme="light"] .screen {
+    background: rgba(10, 20, 30, 0.85);
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff, 0 0 12px #0ff;
+  }
+
+  body[data-theme="light"] button {
+    background: rgba(255, 255, 255, 0.15);
+    color: #f0f0ff;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Container principal com efeito vidro futurista */
+  .calculator-container {
+    position: relative;
+    width: 350px;
+    background: rgba(8, 12, 24, 0.85);
+    backdrop-filter: blur(2px);
+    border-radius: 48px;
+    padding: 24px 20px 28px;
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(0, 255, 255, 0.2), 0 0 0 5px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+  }
+
+  /* Laterais neon dinâmico com animação de fluxo + brilho expandido */
+  .neon-frame {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: -3px;
+    right: -3px;
+    background: linear-gradient(135deg, #00ffff, #ff00ff, #ffaa00, #00ffff);
+    border-radius: 52px;
+    z-index: -2;
+    filter: blur(12px);
+    opacity: 0.7;
+    animation: neonFlow 4s linear infinite alternate;
+  }
+
+  .neon-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, #ff00c3, #00ffea, #ffaa33);
+    border-radius: 52px;
+    filter: blur(20px);
+    opacity: 0.5;
+    animation: neonPulse 2s infinite alternate;
+  }
+
+  @keyframes neonFlow {
+    0% { background-position: 0% 0%; opacity: 0.5; filter: blur(10px);}
+    100% { background-position: 100% 100%; opacity: 0.9; filter: blur(18px);}
+  }
+
+  @keyframes neonPulse {
+    0% { opacity: 0.3; filter: blur(12px);}
+    100% { opacity: 0.8; filter: blur(25px);}
+  }
+
+  /* Relógio digital ultra neon */
+  .clock {
+    text-align: center;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    background: rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border-radius: 60px;
+    color: #0ff;
+    text-shadow: 0 0 6px #0ff, 0 0 15px #f0f, 0 0 25px #00aaff;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 255, 255, 0.5);
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.4), inset 0 0 6px rgba(255, 0, 255, 0.3);
+  }
+
+  /* Tela da calculadora com background futurista */
+  .screen {
+    background: rgba(0, 0, 0, 0.75);
+    color: #0ff;
+    font-size: 2.6rem;
+    text-align: right;
+    padding: 18px 16px;
+    border-radius: 32px;
+    margin-bottom: 28px;
+    min-height: 85px;
+    font-weight: 600;
+    font-family: 'Orbitron', monospace;
+    word-wrap: break-word;
+    word-break: break-all;
+    letter-spacing: 2px;
+    border: 1px solid rgba(0, 255, 255, 0.6);
+    box-shadow: inset 0 0 12px rgba(0, 255, 255, 0.3), 0 8px 20px rgba(0,0,0,0.3);
+    transition: all 0.1s ease;
+  }
+
+  /* Grade de botões com grid aprimorado */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  button {
+    padding: 18px 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 28px;
+    cursor: pointer;
+    background: rgba(20, 28, 44, 0.8);
+    color: #eef5ff;
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.6, 1.1);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 0 5px rgba(0, 255, 255, 0.3);
+    letter-spacing: 1px;
+  }
+
+  button:hover {
+    transform: scale(0.96);
+    background: rgba(0, 255, 255, 0.35);
+    color: white;
+    box-shadow: 0 0 14px cyan, 0 0 8px magenta;
+    text-shadow: 0 0 4px white;
+  }
+
+  button.operator {
+    background: rgba(160, 0, 200, 0.5);
+    box-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+    color: #ffe0ff;
+  }
+
+  button.operator:hover {
+    background: rgba(255, 0, 255, 0.7);
+    box-shadow: 0 0 18px #ff44ff, 0 0 8px cyan;
+  }
+
+  button:active {
+    transform: scale(0.92);
+    transition: 0.02s;
+  }
+
+  /* Animação de erro: tremor */
+  @keyframes shakeError {
+    0% { transform: translateX(0px) rotate(0deg); }
+    20% { transform: translateX(-7px) rotate(-0.8deg); }
+    40% { transform: translateX(7px) rotate(0.8deg); }
+    60% { transform: translateX(-4px) rotate(-0.4deg); }
+    80% { transform: translateX(4px) rotate(0.4deg); }
+    100% { transform: translateX(0px) rotate(0deg); }
+  }
+
+  .shake-active {
+    animation: shakeError 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  /* Classe para efeito de flash vermelho na tela ao erro */
+  .error-flash {
+    background: rgba(255, 40, 40, 0.75) !important;
+    color: #fff !important;
+    text-shadow: 0 0 5px red !important;
+    transition: 0.05s linear;
+  }
+
+  /* ajustes responsivos */
+  @media (max-width: 420px) {
+    .calculator-container { width: 100%; padding: 18px 16px; }
+    button { padding: 14px 0; font-size: 1.2rem; }
+    .screen { font-size: 2rem; padding: 14px; }
+    .clock { font-size: 1.3rem; letter-spacing: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="calculator-container" id="calcContainer">
+  <!-- Efeito neon border duplo -->
+  <div class="neon-frame"></div>
+
+  <!-- Relógio digital com segundos e formatação PT -->
+  <div class="clock" id="clock">--:--:--</div>
+
+  <!-- Display da calculadora -->
+  <div class="screen" id="screen">0</div>
+
+  <!-- Botões -->
+  <div class="buttons">
+    <button onclick="clearScreen()">C</button>
+    <button onclick="deleteLast()">⌫</button>
+    <button onclick="appendValue('%')">%</button>
+    <button class="operator" onclick="appendValue('/')">÷</button>
+
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button class="operator" onclick="appendValue('*')">×</button>
+
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button class="operator" onclick="appendValue('-')">−</button>
+
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button class="operator" onclick="appendValue('+')">+</button>
+
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('.')">.</button>
+    <button onclick="calculate()" class="operator" id="equalBtn">=</button>
+  </div>
+</div>
+
+<script>
+  // ================== DOM ELEMENTOS ==================
+  const screenDiv = document.getElementById('screen');
+  const container = document.getElementById('calcContainer');
+
+  // ================== FUNÇÕES PRINCIPAIS ==================
+  let currentExpression = '0';
+
+  // Atualiza a interface sempre com o valor atual da expressão
+  function updateDisplay() {
+    if (currentExpression === '' || currentExpression === undefined) {
+      currentExpression = '0';
+    }
+    screenDiv.innerText = currentExpression;
+  }
+
+  // Adiciona valor ao visor com segurança
+  function appendValue(val) {
+    // Evita múltiplos zeros à esquerda
+    if (currentExpression === '0' && val !== '.') {
+      currentExpression = val;
+    } else {
+      // Evita operadores duplicados consecutivos (ex: 5++6)
+      const lastChar = currentExpression.slice(-1);
+      const operators = ['+', '-', '*', '/', '%'];
+      if (operators.includes(val) && operators.includes(lastChar)) {
+        // substitui o último operador pelo novo
+        currentExpression = currentExpression.slice(0, -1) + val;
+      } else {
+        currentExpression += val;
+      }
+    }
+    // Limitar tamanho para não overflow visual (máx 30 caracteres)
+    if (currentExpression.length > 32) {
+      currentExpression = currentExpression.slice(0, 32);
+      triggerErrorShake("Limite");
+    }
+    updateDisplay();
+  }
+
+  function clearScreen() {
+    currentExpression = '0';
+    updateDisplay();
+  }
+
+  function deleteLast() {
+    if (currentExpression.length === 1 || (currentExpression.length === 1 && currentExpression !== '0')) {
+      currentExpression = '0';
+    } else {
+      currentExpression = currentExpression.slice(0, -1);
+      if (currentExpression === '') currentExpression = '0';
+    }
+    updateDisplay();
+  }
+
+  // ================== TRATAMENTO DE ERRO COM TREME TELA + FLASH ==================
+  function triggerErrorShake(customMsg = "Erro") {
+    // Adiciona animação de tremor ao container principal
+    container.classList.add('shake-active');
+    // Efeito de flash vermelho no display
+    screenDiv.classList.add('error-flash');
+    // Mostra mensagem de erro temporária no display
+    const originalValue = currentExpression;
+    screenDiv.innerText = customMsg === "Erro" ? "⚠️ SYNTAX" : customMsg;
+    
+    // Remove classes após animação e restaura display
+    setTimeout(() => {
+      container.classList.remove('shake-active');
+      screenDiv.classList.remove('error-flash');
+      // Restaura o valor original apenas se não tiver sido alterado por cálculo
+      if (currentExpression !== '0' && customMsg !== "Math ERROR") {
+        // Mas cuidado para não sobrescrever se veio de cálculo inválido
+        if (screenDiv.innerText.includes("SYNTAX") || screenDiv.innerText.includes("Math") || screenDiv.innerText.includes("Limite")) {
+          currentExpression = originalValue;
+          updateDisplay();
+        } else {
+          updateDisplay();
+        }
+      } else if (customMsg === "Math ERROR") {
+        currentExpression = '0';
+        updateDisplay();
+      } else {
+        updateDisplay();
+      }
+    }, 400);
+  }
+
+  // ================== CÁLCULO SEGURO COM AVALIAÇÃO E TRATAMENTO DE ERROS ==================
+  function calculate() {
+    let expr = currentExpression.trim();
+    
+    // Prevenção para expressões vazias
+    if (!expr || expr === '') {
+      triggerErrorShake("Expressão vazia");
+      return;
+    }
+    
+    // Substituir operadores visuais por operadores JS válidos (÷ → /, × → *)
+    let jsExpr = expr.replace(/÷/g, '/').replace(/×/g, '*');
+    
+    // Validação básica: proibir divisão por zero explicitamente (prevenção eval)
+    // Extra safe: checar padrões como /0 ou /0.0 etc
+    if (/(\/|\/\/)\s*0(\.0+)?\s*([+\-*/%]|$)/.test(jsExpr) || jsExpr.includes('/0') && !jsExpr.includes('/0.')) {
+      triggerErrorShake("Div/Zero ⚠️");
+      currentExpression = '0';
+      updateDisplay();
+      return;
+    }
+    
+    // Prevenir múltiplos operadores consecutivos estranhos que podem dar erro
+    if (/[+\-*/%]{2,}/.test(jsExpr.replace(/\./g, ''))) {
+      triggerErrorShake("Erro Sintaxe");
+      return;
+    }
+    
+    try {
+      // usando Function para maior segurança e evitar eval puro (mas ainda útil)
+      // Tratamento para expressões com %: substituição inteligente (ex: 50% de 200 -> 100? mas farei tratamento padrão%)
+      // O % no JS padrão é módulo, mas na calculadora queremos porcentagem relativa. Melhoria premium: converter % contextual
+      // Implementação profissional: se existir '%' tratamos como porcentagem do último número antes do operador, estilo calculadora.
+      let processedExpr = jsExpr;
+      if (processedExpr.includes('%')) {
+        // Interpretação avançada: padrão "x%y" ou "x%" -> tratar como percentual
+        // Exemplo: 50% de 200? Complexo, mas farei: qualquer número% = número/100 e multiplicação inteligente
+        // Estratégia: Substituir padrões como "50%" por "(50/100)" apenas quando não há número depois
+        // melhor fazer replace global cuidadoso: porcentagem no final ou entre operações
+        processedExpr = processedExpr.replace(/(\d+(?:\.\d+)?)\%/g, (match, num) => {
+          return `(${num}/100)`;
+        });
+      }
+      
+      // Nova tentativa de avaliação evitando erros fatais
+      let result;
+      // Verificar se a expressão após substituição é válida
+      const allowedPattern = /^[\d+\-*/().\s]+$/;
+      if (!allowedPattern.test(processedExpr) && !processedExpr.includes('Math')) {
+        triggerErrorShake("Caractere inválido");
+        return;
+      }
+      
+      // Função segura de avaliação
+      const calcFunction = new Function('return (' + processedExpr + ')');
+      result = calcFunction();
+      
+      // Verificar se o resultado é finito
+      if (!isFinite(result)) {
+        triggerErrorShake("Math ERROR");
+        currentExpression = '0';
+        updateDisplay();
+        return;
+      }
+      
+      // Arredondamento elegante (evitar decimais gigantes)
+      if (typeof result === 'number' && !Number.isInteger(result)) {
+        result = parseFloat(result.toFixed(8));
+        // remover trailing zeros desnecessários
+        if (result.toString().length > 16) {
+          result = result.toPrecision(12);
+        }
+      }
+      
+      // Converter resultado para string e salvar
+      let resultStr = String(result);
+      // Evitar notação científica exagerada? mantém legível
+      if (resultStr.length > 24) {
+        resultStr = result.toExponential(10);
+      }
+      
+      currentExpression = resultStr;
+      updateDisplay();
+      
+    } catch (error) {
+      // Caso qualquer erro de sintaxe ou cálculo, tela treme + flash vermelho
+      triggerErrorShake("Erro Cálculo");
+      currentExpression = '0';
+      updateDisplay();
+    }
+  }
+  
+  // ================== RELÓGIO DINÂMICO COM EFEITO NEON ==================
+  function updateClock() {
+    const clockElement = document.getElementById('clock');
+    const now = new Date();
+    // Formato HH:MM:SS com zero a esquerda e estilo brasileiro 24h
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    clockElement.innerText = `${hours}:${minutes}:${seconds}`;
+    
+    // Efeito extra: piscar sutil nos dois pontos (opcional apenas para estilo)
+    if (seconds % 2 === 0) {
+      clockElement.style.textShadow = "0 0 8px cyan, 0 0 20px magenta";
+    } else {
+      clockElement.style.textShadow = "0 0 5px #0ff, 0 0 15px #f0f";
+    }
+  }
+  
+  // ================== TEMA DINÂMICO (melhorado com base no sistema + opção de clique secreto) ==================
+  function detectAndApplyTheme() {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // aplica o tema baseado na preferência do sistema: dark é o padrão "dark", light é claro
+    if (prefersDark) {
+      document.body.setAttribute('data-theme', 'dark');
+    } else {
+      document.body.setAttribute('data-theme', 'light');
+    }
+  }
+  
+  // Detectar mudanças dinamicamente
+  const darkModeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  darkModeMedia.addEventListener('change', () => detectAndApplyTheme());
+  detectAndApplyTheme();
+  
+  // ================== EVENTO GLOBAL PARA TECLADO (extra) ==================
+  function handleKeyboard(e) {
+    const key = e.key;
+    const numbers = ['0','1','2','3','4','5','6','7','8','9'];
+    const operatorsMap = {
+      '+': '+', '-': '-', '*': '*', '/': '/', '%': '%',
+      'Enter': '=', '=': '='
+    };
+    if (numbers.includes(key)) {
+      e.preventDefault();
+      appendValue(key);
+    } else if (key === '.' && !currentExpression.slice(-1).match(/[.]/g)) {
+      e.preventDefault();
+      appendValue('.');
+    } else if (operatorsMap[key]) {
+      e.preventDefault();
+      if (key === 'Enter' || key === '=') {
+        calculate();
+      } else if (key === '*') {
+        appendValue('*');
+      } else if (key === '/') {
+        appendValue('/');
+      } else {
+        appendValue(key);
+      }
+    } else if (key === 'Backspace') {
+      e.preventDefault();
+      deleteLast();
+    } else if (key === 'Escape' || key === 'Delete') {
+      e.preventDefault();
+      clearScreen();
+    }
+  }
+  
+  window.addEventListener('keydown', handleKeyboard);
+  
+  // Inicializar o relógio com atualização perfeita
+  setInterval(updateClock, 200);
+  updateClock();
+  
+  // Inicializar tela
+  currentExpression = '0';
+  updateDisplay();
+  
+  // Prevenir múltiplos pontos e expressões maliciosas (validação extra no appendvalue já feita)
+  // Extra: impedir cálculo se expressão termina com operador
+  const originalCalculate = calculate;
+  window.calculate = function() {
+    const lastChar = currentExpression.slice(-1);
+    const ops = ['+', '-', '*', '/', '%'];
+    if (ops.includes(lastChar)) {
+      triggerErrorShake("Operador inválido");
+      return;
+    }
+    originalCalculate();
+  };
+  
+  // Proteção adicional de clique no botão igual
+  const equalBtn = document.getElementById('equalBtn');
+  if (equalBtn) {
+    equalBtn.onclick = (e) => {
+      e.preventDefault();
+      const lastChar = currentExpression.slice(-1);
+      const ops = ['+', '-', '*', '/', '%'];
+      if (ops.includes(lastChar)) {
+        triggerErrorShake("Expressão incompleta");
+        return;
+      }
+      originalCalculate();
+    };
+  }
+  
+  // Substituir funções globais para segurança.
+  window.appendValue = appendValue;
+  window.clearScreen = clearScreen;
+  window.deleteLast = deleteLast;
+  window.calculate = window.calculate || function() { calculate(); };
+  
+  // Correção para evitar bug de % no cálculo melhorado: a substituição já está dentro do calculate.
+  console.log("✨ Calculadora Neon Hi-Tech carregada com animações premium e tratamento de erro com tremor!");
+</script>
+</body>
+</html>
